@@ -1,0 +1,58 @@
+
+% Q4: assignment beta is retention fraction; BIC and CUBIC papers use beta as decrease fraction.
+% TCP.pdf p. 273; BIC.pdf p. 7; Cubic08.pdf p. 5 eq. (3).
+\begin{problem}{۴}{احتمال گم‌شدن بسته (اختیاری)}
+در مدل \lr{AIMD} با افزایش خطی $\alpha$ در هر \lr{RTT} و کاهش پنجره به $\beta W_{\max}$، کمینه و طول سیکل را به دست آورید؛ وابستگی گذردهی به احتمال اتلاف را نشان دهید و اثر افزایش پهنای باند را تحلیل کنید.
+\end{problem}
+
+
+\begin{solution}{۴}{تحلیل ریاضی مدل دندانه‌اره‌ای}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{3pt}
+پنجره را بر حسب تعداد قطعه (\lr{MSS}) اندازه می‌گیریم و فرض می‌کنیم $0<\beta<1$، $\alpha>0$، مدت \lr{RTT} ثابت و در هر سیکل دقیقاً یک بسته از دست می‌رود. در این سؤال $\beta$ ضریب باقی‌ماندهٔ پنجره پس از کاهش است.
+
+\parttitle{الف) کمینه و تعداد دورهای سیکل}
+به محض وقوع اتلاف، پنجره به $\beta W_{\max}$ می‌رسد. بنابراین
+\[
+\boxed{W_{\min}=\beta W_{\max}},\qquad W(k)=\beta W_{\max}+k\alpha.
+\]
+با قرار دادن $W(N)=W_{\max}$، طول سیکل به‌صورت تقریبی (یا دقیق وقتی حاصل تقسیم صحیح باشد) برابر است با
+\[
+\boxed{N=\frac{(1-\beta)W_{\max}}{\alpha}},\qquad T_{\rm cycle}=N\,RTT.
+\]
+
+\begin{latin}
+\centering
+\begin{tikzpicture}[x=1cm,y=.46cm]
+\draw[axisline] (0,0)--(12.1,0) node[right,font=\scriptsize]{$t$};
+\draw[axisline] (0,0)--(0,5.2) node[above,font=\scriptsize]{$W$};
+\draw[slateborder,dashed] (0,2)--(11.8,2);\draw[slateborder,dashed] (0,4)--(11.8,4);
+\node[left,font=\small] at (0,2){$\beta W_{\max}$};\node[left,font=\small] at (0,4){$W_{\max}$};
+\fill[cyanlight] (0,0)--(0,2)--(5.5,4)--(5.5,0)--cycle;
+\draw[tealaccent,very thick] (0,2)--(5.5,4)--(5.5,2)--(11,4)--(11,2);
+\draw[<->,navysub,thick] (.05,.65)--node[lab]{$N\cdot RTT$}(5.45,.65);
+\node[lab,above] at (5.5,4){Loss};\node[lab,above,sloped] at (2.7,3){$\alpha$ per RTT};
+\end{tikzpicture}
+\end{latin}
+
+\diagramcaption{نمودار پنجرهٔ ازدحام در دو سیکل متوالی.}
+
+\parttitle{ب) رابطهٔ احتمال اتلاف و گذردهی}
+میانگین پنجره در یک سیکل خطی برابر است با $\overline W=(1+\beta)W_{\max}/2$. اگر $M$ اندازهٔ دادهٔ هر قطعه بر حسب بایت باشد، گذردهی متوسط بر حسب بایت بر ثانیه به‌طور تقریبی برابر است با
+\[
+T\simeq\frac{M\overline W}{RTT}=\frac{(1+\beta)M W_{\max}}{2RTT}.
+\]
+با استفاده از فرمول داده‌شده در صورت سؤال، $p\simeq 2/(\beta W_{\max}^2)$، داریم
+\[
+ W_{\max}\simeq\sqrt{\frac{2}{\beta p}},\qquad
+ \boxed{T\simeq\frac{(1+\beta)M}{\sqrt{2\beta}\,RTT\sqrt p}\ \propto\ \frac{1}{RTT\sqrt p}}.
+\]
+اگر تعداد بسته‌ها را مستقیماً از همین مدل عمومی حساب کنیم، $Y\simeq N\overline W=(1-\beta^2)W_{\max}^2/(2\alpha)$ و در نتیجه $p\simeq 1/Y=2\alpha/((1-\beta^2)W_{\max}^2)$ به دست می‌آید. تفاوت در ضریب ثابت است؛ هر دو رابطه وابستگی معکوس مربعی یکسانی به $W_{\max}$ دارند. برای \lr{Reno} با $\alpha=1$ و $\beta=0.5$، مدل عمومی $T\simeq M\sqrt{3/(2p)}/RTT$ را می‌دهد.
+
+\parttitle{ج) اثر افزایش ظرفیت شبکه}
+برای \lr{Reno}، $\overline W=3W_{\max}/4$؛ پس در \lr{RTT} ثابت، افزایش $k$ برابری گذردهی مستلزم افزایش $k$ برابری $W_{\max}$ است. از $p\propto W_{\max}^{-2}$ نتیجه می‌شود $p_{\rm new}=p_{\rm old}/k^2$؛ مثلاً افزایش ده‌برابری گذردهی به احتمال اتلاف صد برابر کمتر نیاز دارد. این کاهش نسبت به ظرفیت معکوس مربعی است، نه نمایی؛ با هر دو برابر شدن ظرفیت، احتمال اتلاف باید به یک‌چهارم برسد. این الزام دلیل ضعف \lr{Reno} در شبکه‌های با حاصل‌ضرب پهنای باند و تأخیر بزرگ است.
+
+\end{solution}
+\clearpage

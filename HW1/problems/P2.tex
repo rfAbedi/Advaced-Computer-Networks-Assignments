@@ -1,0 +1,220 @@
+% P2: Kurose & Ross, Computer Networking: A Top-Down Approach, 8th ed.
+% Section 2.4, pp. 123--132, Figures 2.19 (p. 129) and 2.20 (p. 131).
+% Requires graphicx. Keep both cropped source figures on the project's graphicspath.
+% The two figures use standard LaTeX figure counters and labels inside minipages.
+\begin{problem}{۲}{\lr{DNS}}
+عملکرد \lr{DNS} و مدهای کارکرد آن را توضیح دهید. منظور از \lr{DNS Cache} چیست؟
+\end{problem}
+
+
+\begin{solution}{۲}{}
+\parttitle{تعریف و کاربرد \lr{DNS}}
+
+دستگاه‌ها در اینترنت با آدرس \lr{IP} با یکدیگر ارتباط برقرار
+می‌کنند، در حالی که کاربران معمولاً برای دسترسی به یک سرویس از
+نام آن استفاده می‌کنند. برای مثال، وقتی کاربر آدرس
+\lr{\texttt{gaia.cs.umass.edu}} را در مرورگر وارد می‌کند، مرورگر
+برای برقراری ارتباط با سرور مقصد به آدرس \lr{IP} آن نیاز دارد.
+پروتکل \lr{Domain Name System (DNS)} این امکان را فراهم می‌کند
+که دستگاه ابتدا آدرس \lr{IP} مربوط به یک \lr{Hostname} را پیدا
+کند و سپس با مقصد ارتباط برقرار کند.
+
+\lr{DNS} یک پایگاه دادهٔ توزیع‌شده و سلسله‌مراتبی است که اطلاعات
+دامنه‌های اینترنت را در مجموعه‌ای از \lr{DNS Server}ها نگهداری
+می‌کند. همچنین یک پروتکل در لایهٔ \lr{Application} است که دستگاه‌ها
+و سرورها برای ارسال \lr{DNS Query} و دریافت پاسخ از آن استفاده
+می‌کنند. برای تبادل معمول پیام‌های \lr{DNS} از \lr{UDP} و پورت
+\lr{\texttt{53}} استفاده می‌شود. در برخی موارد، مانند پاسخ‌هایی که
+با \lr{UDP} به‌طور کامل منتقل نمی‌شوند، از \lr{TCP} نیز استفاده
+می‌شود.
+
+علاوه بر یافتن آدرس \lr{IP}، از \lr{DNS} برای نگاشت نام‌های
+مستعار به نام اصلی یک \lr{Host}، پیدا کردن \lr{Mail Server}
+مربوط به یک دامنه و توزیع درخواست‌ها میان چند سرور نیز استفاده
+می‌شود.
+
+\parttitle{معماری و سلسله‌مراتب \lr{DNS}}
+
+اطلاعات تمام دامنه‌های اینترنت در یک سرور واحد نگهداری نمی‌شود.
+چنین سروری باید حجم زیادی از درخواست‌ها را پاسخ دهد و در صورت
+از کار افتادن آن، دسترسی به سرویس‌های بسیاری مختل می‌شود.
+به همین دلیل اطلاعات \lr{DNS} میان سرورهای مختلف توزیع شده است.
+
+در فرایند یافتن آدرس \lr{IP} یک \lr{Hostname}، چهار نوع سرور
+نقش دارند:
+
+\begin{itemize}
+    \item \textbf{\lr{Local DNS Server}:} اولین سروری است که
+    دستگاه درخواست خود را به آن ارسال می‌کند. این سرور ابتدا
+    \lr{Cache} خود را بررسی می‌کند و اگر پاسخ را نداشته باشد،
+    با سایر \lr{DNS Server}ها ارتباط برقرار می‌کند.
+
+    \item \textbf{\lr{Root DNS Server}:} بر اساس بخش انتهایی
+    نام دامنه، مانند \lr{\texttt{.edu}}، \lr{\texttt{.com}} یا
+    \lr{\texttt{.org}}، مشخص می‌کند درخواست باید به کدام
+    \lr{TLD DNS Server} ارسال شود.
+
+    \item \textbf{\lr{Top-Level Domain (TLD) DNS Server}:}
+    اطلاعات لازم برای پیدا کردن \lr{Authoritative DNS Server}
+    مربوط به یک دامنه را در اختیار دارد. برای مثال، یک
+    \lr{TLD Server} مربوط به \lr{\texttt{.edu}} می‌تواند
+    سرور مسئول دامنهٔ \lr{\texttt{umass.edu}} را معرفی کند.
+
+    \item \textbf{\lr{Authoritative DNS Server}:} رکوردهای
+    \lr{DNS} مربوط به دامنه‌ای که مسئول آن است را نگهداری می‌کند
+    و می‌تواند پاسخ معتبر مربوط به یک \lr{Hostname} را ارائه دهد.
+\end{itemize}
+
+\parttitle{مدهای کارکرد \lr{DNS}}
+
+در \lr{DNS}، دو روش برای ارسال و پاسخ‌گویی به درخواست‌ها وجود
+دارد: \lr{Iterative Query} و \lr{Recursive Query}. تفاوت اصلی
+این دو روش در این است که کدام سرور مسئول ادامهٔ فرایند یافتن
+پاسخ است.
+
+در هر دو شکل \ref{fig:dns-iterative} و \ref{fig:dns-recursive}،
+دستگاه \lr{\texttt{cse.nyu.edu}} قصد دارد آدرس \lr{IP} مربوط به
+\lr{\texttt{gaia.cs.umass.edu}} را پیدا کند. سرور محلی این دستگاه
+\lr{\texttt{dns.nyu.edu}} و سرور مسئول دامنهٔ مقصد
+\lr{\texttt{dns.umass.edu}} است. برای بررسی هر دو روش، فرض
+می‌کنیم پاسخ از قبل در \lr{Cache} سرور محلی وجود ندارد.
+
+\par\noindent
+\begin{minipage}[t]{.48\linewidth}
+    \vspace{0pt}
+    \centering
+    \includegraphics[width=\linewidth,height=.42\textheight,keepaspectratio]{dns-fig-2-19.pdf}
+    \par\smallskip
+    \refstepcounter{figure}\label{fig:dns-iterative}
+    \diagramcaption{\small\textbf{شکل \thefigure:} \lr{Iterative Query}\par
+    (شکل ۲٫۱۹ کتاب، صفحهٔ ۱۲۹)\par}
+\end{minipage}\hfill%
+\begin{minipage}[t]{.48\linewidth}
+    \vspace{0pt}
+    \centering
+    \includegraphics[width=\linewidth,height=.42\textheight,keepaspectratio]{dns-fig-2-20.pdf}
+    \par\smallskip
+    \refstepcounter{figure}\label{fig:dns-recursive}
+    \diagramcaption{\small\textbf{شکل \thefigure:} \lr{Recursive Query}\par
+    (شکل ۲٫۲۰ کتاب، صفحهٔ ۱۳۱)\par}
+\end{minipage}
+\par\medskip
+
+\begin{enumerate}[label=\arabic*.]
+
+\item \textbf{\lr{Iterative Query}:}
+
+در این روش، اگر سروری پاسخ نهایی یک درخواست را نداشته باشد،
+معمولاً سرور دیگری را معرفی می‌کند که درخواست‌کننده می‌تواند برای
+ادامهٔ مسیر به آن مراجعه کند. سرور اول منتظر یافتن پاسخ نهایی
+نمی‌ماند و مسئولیت ادامهٔ فرایند به عهدهٔ درخواست‌کننده است.
+
+در شکل \ref{fig:dns-iterative}، دستگاه ابتدا در پیام ۱،
+نام \lr{\texttt{gaia.cs.umass.edu}} را به \lr{Local DNS Server}
+ارسال می‌کند. سرور محلی در پیام ۲ این درخواست را به یک
+\lr{Root DNS Server} می‌فرستد. سرور ریشه با توجه به بخش
+\lr{\texttt{.edu}} در نام دامنه، در پیام ۳ اطلاعات
+\lr{TLD Server} مربوط به \lr{\texttt{.edu}} را به سرور محلی
+برمی‌گرداند.
+
+سرور محلی در پیام ۴ به \lr{TLD Server} مراجعه می‌کند.
+این سرور با بررسی دامنهٔ \lr{\texttt{umass.edu}}، در پیام ۵
+اطلاعات \lr{Authoritative DNS Server} دانشگاه Massachusetts،
+یعنی \lr{\texttt{dns.umass.edu}}، را برمی‌گرداند. سپس
+\lr{Local DNS Server} در پیام ۶ از این سرور آدرس
+\lr{IP} مربوط به \lr{\texttt{gaia.cs.umass.edu}} را درخواست
+می‌کند و در پیام ۷ پاسخ نهایی را دریافت می‌کند.
+
+در نهایت، سرور محلی در پیام ۸ آدرس \lr{IP} به‌دست‌آمده را به
+دستگاه ارسال می‌کند. در این مثال، خود \lr{Local DNS Server}
+تمام مراحل پیدا کردن پاسخ را طی کرده است. هر سرور پاسخ یا
+اطلاعات سرور بعدی را مستقیماً به آن برگردانده است و در مجموع
+هشت پیام، شامل چهار \lr{Query} و چهار \lr{Reply}، ردوبدل شده‌اند.
+
+\item \textbf{\lr{Recursive Query}:}
+
+در این روش، سروری که درخواست را دریافت می‌کند مسئول یافتن
+پاسخ نهایی است. اگر خودش پاسخ را نداشته باشد، درخواست را از
+طرف دستگاه به سرور دیگری ارسال می‌کند و پس از دریافت نتیجه،
+آن را به درخواست‌کننده برمی‌گرداند.
+
+فرایند نشان‌داده‌شده در شکل \ref{fig:dns-recursive} نیز با
+ارسال درخواست از دستگاه به \lr{Local DNS Server} در پیام ۱
+شروع می‌شود. سرور محلی درخواست را در پیام ۲ به
+\lr{Root DNS Server} می‌فرستد. تفاوت این روش با حالت قبل
+این است که سرور ریشه به‌جای برگرداندن اطلاعات \lr{TLD Server}
+به سرور محلی، خودش در پیام ۳ به \lr{TLD Server} مربوط
+به \lr{\texttt{.edu}} مراجعه می‌کند.
+
+\lr{TLD Server} هم به همین شکل، در پیام ۴ درخواست را به
+\lr{Authoritative DNS Server} یعنی
+\lr{\texttt{dns.umass.edu}} می‌فرستد. این سرور در پیام ۵
+آدرس \lr{IP} مورد نظر را به \lr{TLD Server} برمی‌گرداند.
+پاسخ سپس در پیام ۶ به \lr{Root DNS Server} و در پیام ۷ به
+\lr{Local DNS Server} می‌رسد. سرور محلی نیز در پیام ۸
+پاسخ نهایی را به دستگاه ارسال می‌کند.
+
+همان‌طور که در شکل \ref{fig:dns-recursive} دیده می‌شود،
+درخواست‌ها از یک سرور به سرور بعدی منتقل می‌شوند و پاسخ نهایی
+مسیر برگشت را طی می‌کند. در این حالت، برخلاف روش
+\lr{Iterative}، سرور محلی مستقیماً به همهٔ سرورهای دیگر
+مراجعه نمی‌کند.
+
+\end{enumerate}
+
+در عمل معمولاً از ترکیب این دو روش استفاده می‌شود. درخواست
+اولیهٔ دستگاه به \lr{Local DNS Server} از نوع
+\lr{Recursive} است، زیرا دستگاه انتظار دارد پاسخ نهایی را
+دریافت کند. اما درخواست‌هایی که سرور محلی به
+\lr{Root}، \lr{TLD} و \lr{Authoritative DNS Server}
+ارسال می‌کند معمولاً از نوع \lr{Iterative} هستند.
+بنابراین شکل \ref{fig:dns-iterative} الگوی رایج عملکرد
+\lr{DNS} را نشان می‌دهد، در حالی که شکل
+\ref{fig:dns-recursive} حالتی را نمایش می‌دهد که تمام
+درخواست‌ها \lr{Recursive} هستند.
+
+\parttitle{\lr{DNS Cache}}
+
+اگر با هر درخواست \lr{DNS} لازم باشد تمام مراحل گفته‌شده
+دوباره طی شوند، حجم زیادی از پیام‌ها میان سرورها ردوبدل
+می‌شود و پیدا کردن آدرس \lr{IP} زمان بیشتری می‌برد.
+برای حل این مشکل، سرورهای \lr{DNS} می‌توانند اطلاعاتی را
+که از درخواست‌های قبلی به دست آورده‌اند، برای مدتی در
+\lr{Cache} خود نگهداری کنند.
+
+برای مثال، فرض کنید \lr{Local DNS Server} پس از طی مراحل
+شکل \ref{fig:dns-iterative}، آدرس \lr{IP} مربوط به
+\lr{\texttt{gaia.cs.umass.edu}} را دریافت کرده و در
+\lr{Cache} خود ذخیره کند. اگر دستگاه دیگری به همان سرور
+محلی مراجعه کند و آدرس این \lr{Hostname} را بخواهد، سرور
+می‌تواند پاسخ را مستقیماً از \lr{Cache} برگرداند. به این حالت
+\lr{Cache Hit} گفته می‌شود. اگر اطلاعات لازم در \lr{Cache}
+وجود نداشته باشند یا اعتبار آن‌ها به پایان رسیده باشد
+(\lr{Cache Miss})، سرور باید دوباره به سایر
+\lr{DNS Server}ها مراجعه کند.
+
+سرور محلی فقط آدرس نهایی \lr{Hostname}ها را ذخیره نمی‌کند.
+برای مثال، می‌تواند اطلاعات مربوط به \lr{TLD Server}
+دامنهٔ \lr{\texttt{.edu}} را نیز در \lr{Cache} نگهداری کند.
+در این صورت، برای درخواست‌های بعدی مربوط به دامنه‌های
+\lr{\texttt{.edu}} لزوماً نیازی به مراجعهٔ مجدد به
+\lr{Root DNS Server} ندارد.
+
+هر \lr{DNS Record} دارای مقداری به نام \lr{TTL (Time to Live)}
+است که حداکثر مدت اعتبار آن در \lr{Cache} را مشخص می‌کند.
+پس از پایان این مدت، سرور دیگر نباید از رکورد قبلی به‌عنوان
+یک پاسخ معتبر استفاده کند و در صورت نیاز آن را دوباره
+دریافت می‌کند. این محدودیت اهمیت دارد، زیرا آدرس \lr{IP}
+مربوط به یک دامنه ممکن است در طول زمان تغییر کند.
+
+استفاده از \lr{DNS Cache} در نتیجه باعث کاهش زمان پاسخ‌گویی،
+کاهش تعداد پیام‌های \lr{DNS} و کاهش بار
+\lr{Root}، \lr{TLD} و \lr{Authoritative DNS Server}ها
+می‌شود. البته تا زمانی که \lr{TTL} رکورد ذخیره‌شده به پایان
+نرسیده باشد، ممکن است تغییرات جدید یک دامنه بلافاصله در
+پاسخ‌های سرور محلی دیده نشوند.
+
+\textbf{منبع:} \lr{Kurose and Ross, Computer Networking: A Top-Down Approach,
+8th Edition}، بخش ۲٫۴، صفحات ۱۲۳ تا ۱۳۲، شکل‌های ۲٫۱۹ و ۲٫۲۰.
+\end{solution}
+\clearpage

@@ -1,0 +1,83 @@
+
+% Q5: csma-cd-kurose.pdf pp. 469--474, hosts-vu.pdf slides 25--29;
+% IEEE 802.3 table 4-2 as reproduced in https://www.ieee802.org/3/ad_hoc/ngrates/public/calls/21_1213/zhuang_nea_01_211213.pdf p.15;
+% https://www.ieee802.org/3/NGAUTO/public/feb17/zimmerman_3NGAUTO_02_0217.pdf p.4--5.
+\begin{problem}{۵}{\lr{CSMA/CD} در محیط‌های اترنت پرسرعت}
+الف) زمان \lr{Slot Time} چیست و چه ارتباطی با حداقل طول فریم و حداکثر طول حوزهٔ تصادم دارد؟ ب) چرا اترنت پرسرعت به‌سوی ارتباط تمام‌دوپلکس حرکت کرد؟
+\end{problem}
+
+
+\begin{solution}{۵ (الف)}{تشخیص تصادم و محدودیت فیزیکی}
+در اترنت اشتراکی و نیمه‌دوپلکس، هر فرستنده ابتدا کانال را بررسی می‌کند. اگر آزاد باشد، ارسال را آغاز و در همان حین رسانه را پایش می‌کند. به محض مشاهدهٔ تصادم، ارسال را متوقف کرده، سیگنال اعلام تصادم (\lr{Jam}) می‌فرستد و پس از یک تأخیر تصادفی با الگوریتم عقب‌نشینی نمایی دودویی دوباره تلاش می‌کند. پس از $n$ تصادم، عدد $K$ از بازهٔ $0$ تا $2^{\min(n,10)}-1$ به‌طور تصادفی انتخاب و زمان انتظار $K T_{\rm slot}$ تعیین می‌شود.
+
+\parttitle{الف) زمان شیار و حداقل اندازهٔ فریم}
+اگر $d$ فاصلهٔ دورترین دو ایستگاه، $v$ سرعت انتشار سیگنال و $R$ نرخ ارسال بیت باشد، تأخیر انتشار یک‌طرفه برابر $\tau=d/v$ است. بدترین حالت زمانی رخ می‌دهد که ایستگاه دوم درست پیش از رسیدن سیگنال اول شروع به ارسال کند؛ اثر تصادم تقریباً پس از $2\tau$ به فرستندهٔ اول می‌رسد. برای اینکه فرستنده هنوز در حال ارسال باشد و تصادم را تشخیص دهد، باید داشته باشیم:
+\[
+T_{\rm slot}\ge 2\tau,\quad \frac{L_{\min}}{R}\ge2\tau,
+\qquad L_{\min}\ge \frac{2Rd}{v}.
+\]
+اگر زمان اضافی تجهیزات، تکرارکننده‌ها و حاشیهٔ طراحی را $\delta$ بگیریم، شرط عملی به‌صورت $T_{\rm slot}\ge 2d/v+\delta$ و در نتیجه $d_{\max}\le v(T_{\rm slot}-\delta)/2$ خواهد بود.
+
+\begin{latin}
+\centering
+\begin{tikzpicture}[x=1cm,y=.65cm]
+\node[host] at (0,0){Station A};\node[host] at (10,0){Station B};
+\draw[dashed,slateborder] (0,-.6)--(0,-5.8);\draw[dashed,slateborder] (10,-.6)--(10,-5.8);
+\draw[navysub,very thick,-{Stealth}] (0,-1)--node[lab,above,sloped]{A starts transmitting} (10,-3.1);
+\draw[red!70!black,very thick,-{Stealth}] (10,-2.96)--node[lab,above,sloped]{B starts just before arrival} (0,-5.06);
+\draw[dotted,textmuted] (0,-1)--(10,-1);\draw[dotted,textmuted] (0,-3.1)--(10,-3.1);
+\node[lab,anchor=east] at (0,-5.06){Collision detected};
+\node[font=\scriptsize,anchor=west,text=red!70!black] at (10,-3.4){Collision};
+\draw[<->,tealaccent,thick] (11,-1)--node[right,font=\scriptsize]{$\simeq 2\tau$}(11,-5.06);
+\end{tikzpicture}
+\end{latin}
+
+\diagramcaption{نمودار فضا ـ زمان در بدترین حالت تشخیص تصادم؛ زمان رو به پایین افزایش می‌یابد.}
+در اترنت نیمه‌دوپلکس ۱۰ و ۱۰۰ مگابیت‌برثانیه، زمان شیار ۵۱۲ زمان بیت است؛ یعنی به‌ترتیب ۵۱٫۲ و ۵٫۱۲ میکروثانیه. حداقل فریم اترنت استاندارد ۶۴ بایت (۵۱۲ بیت، از آدرس مقصد تا \lr{FCS}، بدون پیش‌درآمد) است. با افزایش سرعت، زمان ارسال همین فریم کمتر می‌شود و حوزهٔ تصادم مجاز کوچک‌تر خواهد شد. برای مثال با $v=2\times10^8\,\mathrm{m/s}$ و صرف‌نظر از سربار، حد نظری در ۱۰۰ مگابیت بر ثانیه ۵۱۲ متر است؛ طول واقعی کابل یا حوزهٔ تصادم به استاندارد فیزیکی و تجهیزات نیز بستگی دارد.
+
+\end{solution}
+\clearpage
+
+
+\begin{solution}{۵ (ب)}{گذار به اترنت تمام‌دوپلکس}
+در اترنت گیگابیتی نیمه‌دوپلکس، ۵۱۲ زمان بیت فقط ۰٫۵۱۲ میکروثانیه است. با افزایش سرعت، اگر زمان شیار ثابت بر حسب بیت می‌ماند، مسافت مجاز انتشار به‌شدت محدود می‌شد. برای رفع این مشکل در گونه‌های نیمه‌دوپلکس گیگابیتی، زمان شیار به ۴۰۹۶ زمان بیت (۴٫۰۹۶ میکروثانیه) افزایش یافت و سازوکار \lr{Carrier Extension} طول ارسال فیزیکی فریم‌های کوتاه را افزایش می‌داد، در حالی که حداقل اندازهٔ فریم منطقی همچنان ۶۴ بایت بود. این کار سربار فریم‌های کوتاه را زیاد می‌کرد؛ \lr{Frame Bursting} نیز برای کاهش این سربار در برخی حالت‌ها به کار می‌رفت.
+
+\parttitle{راه‌حل: سوییچ و ارتباط نقطه‌به‌نقطه}
+در اترنت سوییچ‌شده، هر میزبان با یک پیوند مستقل به پورت سوییچ وصل می‌شود؛ دیگر چند فرستنده برای تصاحب یک رسانهٔ اشتراکی رقابت نمی‌کنند. در حالت تمام‌دوپلکس (\lr{Full-Duplex}) هر دو طرف پیوند می‌توانند همزمان و بدون تصادم ارسال و دریافت کنند. بنابراین نیازی به تشخیص تصادم، سیگنال اعلام تصادم یا عقب‌نشینی تصادفی نیست. در استانداردهای بالاتر از یک گیگابیت‌برثانیه، حالت نیمه‌دوپلکس تعریف نشده است.
+
+\begin{latin}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[font=\small\bfseries,text=navysub] at (2.8,2.55){Shared half duplex};
+\node[host,minimum width=15mm] (a) at (.6,1.7){A};\node[host,minimum width=15mm] (b) at (2.8,1.7){B};\node[host,minimum width=15mm] (c) at (5,1.7){C};
+\draw[navysub,line width=2pt] (0,.4)--(5.6,.4);
+\foreach \x in {.6,2.8,5}{\draw[navysub,thick] (\x,1.4)--(\x,.4);}
+\draw[red!70!black,-{Stealth},thick] (.8,.4)--(2.5,.4);\draw[red!70!black,-{Stealth},thick] (4.8,.4)--(3.1,.4);
+\node[font=\scriptsize,text=red!70!black,below] at (2.8,.4){Collision domain};
+\draw[slateborder,dashed] (6.05,-.35)--(6.05,2.7);
+\node[font=\small\bfseries,text=navysub] at (9.2,2.55){Switched full duplex};
+\node[host,minimum width=25mm] (sw) at (9.2,.35){Switch};
+\node[host,minimum width=15mm] (d) at (7.0,1.7){A};\node[host,minimum width=15mm] (e) at (9.2,1.7){B};\node[host,minimum width=15mm] (f) at (11.4,1.7){C};
+\foreach \a in {d,e,f}{\draw[<->,tealaccent,very thick] (\a.south)--(sw.north);}
+\node[font=\scriptsize,text=tealaccent,below] at (9.2,-.05){Independent links};
+\end{tikzpicture}
+\end{latin}
+
+\diagramcaption{در سمت چپ کانال مشترک و در سمت راست پیوندهای مستقل سوییچ‌شده نمایش داده شده‌اند.}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.45}\small
+\begin{tabularx}{\dimexpr\linewidth-3pt\relax}{@{} p{.34\linewidth} X X @{}}
+\rowcolor{navysub}\color{white}\textbf{ویژگی} & \color{white}\textbf{اترنت اشتراکی} & \color{white}\textbf{اترنت تمام‌دوپلکس}\\
+\rowcolor{cardbg} رسانه & اشتراکی & پیوند مستقل\\
+ارسال و دریافت همزمان & خیر & بله\\
+\rowcolor{cardbg} تصادم و \lr{CSMA/CD} & ممکن و لازم & ندارد و غیرفعال است\\
+محدودیت طول & زمان رفت‌وبرگشت تصادم & مشخصات فیزیکی پیوند\\
+\rowcolor{cardbg} حداقل فریم منطقی & ۶۴ بایت & ۶۴ بایت\\
+\end{tabularx}
+\end{center}
+
+در نتیجه گذار به حالت تمام‌دوپلکس بهره‌وری اترنت را بالا برد و وابستگی طول پیوند به زمان تشخیص تصادم را حذف کرد. البته محدودیت‌های فیزیکی مانند تضعیف، کیفیت کابل و تأخیر همچنان وجود دارند؛ همچنین ممکن است در صف‌های سوییچ ازدحام رخ دهد، اما این پدیده با تصادم در رسانهٔ مشترک متفاوت است.
+
+\end{solution}
+\clearpage

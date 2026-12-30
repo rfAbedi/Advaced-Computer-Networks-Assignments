@@ -1,0 +1,171 @@
+% P1: DHCP.pdf, Kurose & Ross, Computer Networking: A Top-Down Approach,
+% 8th ed., pp. 341--344, Figures 4.23 and 4.24.
+% Requires graphicx. Keep the two source figures on the project's graphicspath.
+\begin{problem}{۱}{\lr{DHCP}}
+پروتکل \lr{DHCP} را با رسم شکل توضیح دهید.
+\end{problem}
+
+
+\begin{solution}{۱}{}
+\parttitle{تعریف و کاربرد \lr{DHCP}}
+
+هر دستگاه برای پیوستن به یک شبکه به یک آدرس \lr{IP} و مجموعه‌ای
+از تنظیمات شبکه نیاز دارد. پروتکل
+\lr{Dynamic Host Configuration Protocol} \lr{(DHCP)} یک پروتکل
+\lr{Client-Server} در لایهٔ \lr{Application} است که این اطلاعات را
+به‌صورت خودکار در اختیار دستگاه‌ها قرار می‌دهد. با استفاده از این
+پروتکل، یک \lr{Host} به‌محض اتصال به شبکه می‌تواند تنظیمات مورد
+نیاز خود را از \lr{DHCP Server} دریافت کند و نیازی به تنظیم دستی
+هر دستگاه توسط کاربر یا مدیر شبکه نیست.
+
+مهم‌ترین اطلاعاتی که \lr{DHCP} در اختیار دستگاه قرار می‌دهد عبارت‌اند از:
+
+\begin{itemize}[nosep]
+    \item \textbf{\lr{IP Address}}
+    \item \textbf{\lr{Subnet Mask}}
+    \item \textbf{\lr{Default Gateway}}
+    \item \textbf{\lr{DNS Server}}
+    \item \textbf{\lr{Lease Time}}
+\end{itemize}
+
+\lr{DHCP} برای تبادل پیام‌ها از پروتکل \lr{UDP} در لایهٔ
+\lr{Transport} استفاده می‌کند. در این ارتباط، \lr{Server} از
+پورت \lr{\texttt{67}} و \lr{Client} از پورت \lr{\texttt{68}} استفاده می‌کند. بسته به تنظیمات
+\lr{DHCP Server}، یک دستگاه می‌تواند در هر بار اتصال به شبکه
+آدرس متفاوتی دریافت کند یا همیشه همان آدرس قبلی به آن اختصاص
+داده شود.
+این قابلیت \lr{Plug-and-Play} به‌ویژه در شبکه‌هایی اهمیت دارد
+که دستگاه‌ها مرتباً به آن‌ها متصل می‌شوند و از آن‌ها خارج
+می‌شوند.
+
+\parttitle{معماری شبکه و \lr{DHCP Relay Agent}}
+
+\begin{latin}
+\centering
+\includegraphics[width=.86\linewidth,height=.30\textheight,keepaspectratio]{dhcp-fig-4-23.pdf}
+\par
+\end{latin}
+\refstepcounter{figure}
+\label{fig:dhcp-network}
+\diagramcaption{\small\textbf{شکل \thefigure:} معماری \lr{DHCP Client} و \lr{DHCP Server} (شکل ۴٫۲۳ کتاب، صفحهٔ ۳۴۲).}
+
+
+همان‌طور که در شکل \ref{fig:dhcp-network} مشاهده می‌شود سه \lr{Subnet} با آدرس‌های
+\lr{\texttt{223.1.1.0/24}}، \lr{\texttt{223.1.2.0/24}} و \lr{\texttt{223.1.3.0/24}}
+تشکیل شده است. این سه \lr{Subnet} از طریق یک \lr{Router} به
+یکدیگر متصل‌اند و \lr{DHCP Server} با آدرس \lr{\texttt{223.1.2.5}}
+در \lr{Subnet} دوم قرار دارد.
+
+لپ‌تاپ سمت راست شکل به‌تازگی به \lr{Subnet} دوم متصل شده و هنوز
+آدرس \lr{IP} ندارد. از آنجا که لپ‌تاپ و \lr{DHCP Server} در
+یک \lr{Subnet} قرار دارند، پیام \lr{Broadcast} لپ‌تاپ به سرور
+می‌رسد و فرایند دریافت آدرس شروع می‌شود.
+
+اگر لپ‌تاپ به یکی از دو \lr{Subnet} دیگر متصل شود، پیام
+\lr{Broadcast} آن مستقیماً به \lr{DHCP Server} نمی‌رسد، زیرا
+\lr{Router} معمولاً پیام‌های \lr{Broadcast} محلی را به خارج از
+\lr{Subnet} منتقل نمی‌کند. در این حالت می‌توان از
+\lr{DHCP Relay Agent} استفاده کرد. این عامل معمولاً روی
+\lr{Router} قرار دارد و آدرس \lr{DHCP Server} را می‌داند.
+\lr{Relay Agent} پیام‌های \lr{Client} را به \lr{Server} و
+پاسخ‌های \lr{Server} را به \lr{Client} منتقل می‌کند. بنابراین
+یک \lr{DHCP Server} می‌تواند به چندین \lr{Subnet} سرویس بدهد
+و نیازی نیست در هر \lr{Subnet} یک سرور جداگانه وجود داشته باشد.
+
+\parttitle{مراحل عملکرد \lr{DHCP (DORA)}}
+
+برای بررسی عملکرد \lr{DHCP}، همان لپ‌تاپ شکل قبل را در نظر
+می‌گیریم. این لپ‌تاپ هنوز آدرس \lr{IP} ندارد و آدرس
+\lr{DHCP Server} را هم نمی‌داند. برای دریافت آدرس، چهار پیام
+\lr{Discover}، \lr{Offer}، \lr{Request} و \lr{ACK} بین
+\lr{Client} و \lr{Server} ردوبدل می‌شوند. شکل \ref{fig:dhcp-dora} ترتیب ارسال
+این پیام‌ها را نشان می‌دهد.
+
+\begin{latin}
+\centering
+\includegraphics[width=.90\linewidth,height=.56\textheight,keepaspectratio]{dhcp-fig-4-24.pdf}
+\par
+\end{latin}
+\refstepcounter{figure}
+\label{fig:dhcp-dora}
+\diagramcaption{\small\textbf{شکل \thefigure:} تبادل پیام‌های \lr{DHCP} در فرایند \lr{DORA} (شکل ۴٫۲۴ کتاب، صفحهٔ ۳۴۳).}
+
+\begin{enumerate}[label=\arabic*.]
+
+\item \textbf{\lr{DHCP Discover}:}
+
+\lr{Client} ابتدا باید یک \lr{DHCP Server} پیدا کند. برای این
+کار، پیام \lr{\texttt{DHCPDISCOVER}} را در یک \lr{UDP Datagram} قرار
+می‌دهد. این \lr{Datagram} درون یک \lr{IP Datagram} قرار می‌گیرد
+که \lr{Source IP} آن برابر \lr{\texttt{0.0.0.0}} و
+\lr{Destination IP} آن برابر \lr{\texttt{255.255.255.255}} است.
+پورت مبدأ و پورت مقصد نیز به‌ترتیب \lr{\texttt{68}} و \lr{\texttt{67}} هستند.
+
+دلیل استفاده از آدرس \lr{\texttt{0.0.0.0}} این است که \lr{Client}
+هنوز آدرس \lr{IP} ندارد. از طرف دیگر، چون آدرس
+\lr{DHCP Server} را نمی‌داند، از آدرس \lr{Broadcast}
+یعنی \lr{\texttt{255.255.255.255}} استفاده می‌کند. این پیام در
+\lr{Link Layer} نیز به‌صورت یک \lr{Broadcast Frame} ارسال
+می‌شود تا همهٔ دستگاه‌های موجود در \lr{Subnet}، از جمله
+\lr{DHCP Server}، آن را دریافت کنند. در این مثال، مقدار
+\lr{Transaction ID} برابر \lr{\texttt{654}} است.
+
+\item \textbf{\lr{DHCP Offer}:}
+
+پس از دریافت پیام \lr{Discover}، \lr{DHCP Server} یکی از
+آدرس‌های آزاد را انتخاب می‌کند و آن را همراه با سایر تنظیمات
+شبکه، مانند \lr{Subnet Mask} و \lr{Lease Time}، در پیام
+\lr{\texttt{DHCPOFFER}} به \lr{Client} پیشنهاد می‌دهد.
+
+در مثال شکل، \lr{Server} با آدرس \lr{\texttt{223.1.2.5}} و پورت \lr{\texttt{67}}،
+پیام \lr{Offer} را به آدرس \lr{\texttt{255.255.255.255}} و پورت \lr{\texttt{68}}
+ارسال می‌کند. در این مرحله نیز پاسخ به‌صورت \lr{Broadcast}
+ارسال می‌شود، زیرا \lr{Client} هنوز آدرس معتبر ندارد.
+
+آدرس پیشنهادی در فیلد \lr{\texttt{yiaddr}} برابر \lr{\texttt{223.1.2.4}} و
+\lr{Lease Time} برابر \lr{\texttt{3600}} ثانیه (یک ساعت) است. همچنین مقدار
+\lr{Transaction ID} همان \lr{\texttt{654}} است تا \lr{Client} بتواند تشخیص
+دهد که این پاسخ مربوط به پیام \lr{Discover} قبلی است.
+
+اگر چند \lr{DHCP Server} در شبکه وجود داشته باشند، ممکن است
+\lr{Client} بیش از یک پیشنهاد دریافت کند. دریافت یک
+\lr{Offer} به معنای تخصیص نهایی آدرس نیست و \lr{Client}
+هنوز باید یکی از پیشنهادها را انتخاب کند.
+
+\item \textbf{\lr{DHCP Request}:}
+
+\lr{Client} یکی از پیشنهادهای دریافتی را انتخاب می‌کند و با
+ارسال پیام \lr{\texttt{DHCPREQUEST}} از سرور مربوطه می‌خواهد آدرس
+پیشنهادی را به آن اختصاص دهد. این پیام شامل آدرس \lr{IP}
+درخواستی و \lr{DHCP Server ID} است و مشخص می‌کند که
+\lr{Client} کدام پیشنهاد را پذیرفته است.
+
+در مثال شکل، \lr{Client} آدرس \lr{\texttt{223.1.2.4}} را از سرور
+\lr{\texttt{223.1.2.5}} درخواست می‌کند. چون تخصیص آدرس هنوز نهایی نشده
+است، پیام از آدرس \lr{\texttt{0.0.0.0}} و پورت \lr{\texttt{68}} به آدرس
+\lr{\texttt{255.255.255.255}} و پورت \lr{\texttt{67}} ارسال می‌شود. با ارسال پیام
+به‌صورت \lr{Broadcast}، سایر سرورهایی که به \lr{Client}
+پیشنهاد داده‌اند نیز متوجه می‌شوند که پیشنهاد آن‌ها پذیرفته
+نشده است و می‌توانند آن آدرس‌ها را به دستگاه‌های دیگر
+اختصاص دهند.
+
+\item \textbf{\lr{DHCP ACK}:}
+
+پس از دریافت پیام \lr{Request}، \lr{DHCP Server} با ارسال
+پیام \lr{\texttt{DHCPACK}} تخصیص آدرس \lr{IP} و سایر تنظیمات
+شبکه را تأیید می‌کند.
+
+در این مثال، پیام از آدرس \lr{\texttt{223.1.2.5}} و پورت \lr{\texttt{67}} به آدرس
+\lr{\texttt{255.255.255.255}} و پورت \lr{\texttt{68}} ارسال می‌شود و آدرس
+\lr{\texttt{223.1.2.4}} برای مدت \lr{\texttt{3600}} ثانیه به \lr{Client}
+اختصاص داده می‌شود. با دریافت پیام \lr{ACK}، فرایند
+\lr{DORA} به پایان می‌رسد و دستگاه می‌تواند از آدرس و سایر
+تنظیمات دریافتی برای برقراری ارتباط در شبکه استفاده کند.
+
+\end{enumerate}
+
+
+\textbf{منبع:} \lr{Kurose and Ross, Computer Networking: A Top-Down Approach,
+8th Edition}، بخش ۴٫۳، صفحات ۳۴۱ تا ۳۴۴، شکل‌های ۴٫۲۳ و ۴٫۲۴.
+\end{solution}
+\clearpage
